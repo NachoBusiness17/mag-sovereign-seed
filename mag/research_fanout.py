@@ -118,7 +118,7 @@ BATTERY: list[tuple[str, str, str]] = [
     ("E10", "E-our-way", "What are the strongest arguments against building a custom game server at all, and what would a rational team do instead?"),
 ]
 
-# lane id, base url, model, key env, request style
+# lane id, base url, model, key env ("" = keyless/anonymous), request style
 LANES: list[dict[str, str]] = [
     {"id": "groq-qwen", "base": "https://api.groq.com/openai/v1", "model": "qwen/qwen3.8-27b",
      "key": "GROQ_API_KEY", "style": "openai"},
@@ -126,35 +126,68 @@ LANES: list[dict[str, str]] = [
      "key": "GROQ_API_KEY", "style": "openai"},
     {"id": "groq-oss20", "base": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-20b",
      "key": "GROQ_API_KEY", "style": "openai"},
-    {"id": "cerebras-oss", "base": "https://api.cerebras.ai/v1", "model": "gpt-oss-120b",
-     "key": "CEREBAS_API_KEY", "style": "openai"},
-    {"id": "cerebras-qwen", "base": "https://api.cerebras.ai/v1", "model": "qwen-3.8-27b",
-     "key": "CEREBAS_API_KEY", "style": "openai"},
-    {"id": "mistral-min8", "base": "https://api.mistral.ai/v1", "model": "ministral-8b-latest",
-     "key": "MISTRAL_API_KEY", "style": "openai"},
-    {"id": "mistral-small", "base": "https://api.mistral.ai/v1", "model": "mistral-small-latest",
-     "key": "MISTRAL_API_KEY", "style": "openai"},
+    {"id": "sambanova-oss", "base": "https://api.sambanova.ai/v1", "model": "gpt-oss-120b",
+     "key": "SAMBANOVA_API_KEY", "style": "openai"},
+    {"id": "sambanova-ds", "base": "https://api.sambanova.ai/v1", "model": "DeepSeek-V3.1",
+     "key": "SAMBANOVA_API_KEY", "style": "openai"},
+    {"id": "sambanova-gemma", "base": "https://api.sambanova.ai/v1", "model": "gemma-4-31B-it",
+     "key": "SAMBANOVA_API_KEY", "style": "openai"},
+    {"id": "cloudflare-oss", "base": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai/v1",
+     "model": "@cf/openai/gpt-oss-120b", "key": "CLOUDFLARE_API_TOKEN", "style": "openai"},
+    {"id": "requesty-free", "base": "https://router.requesty.ai/v1", "model": "coding/auto",
+     "key": "REQUESTY_API_KEY", "style": "openai"},
+    {"id": "vercel-gw", "base": "https://ai-gateway.vercel.sh/v1", "model": "openai/gpt-oss-20b",
+     "key": "AI_GATEWAY_API_KEY", "style": "openai"},
+    {"id": "gemini-flash", "base": "https://generativelanguage.googleapis.com/v1beta/openai",
+     "model": "gemini-2.5-flash", "key": "GEMINI_API_KEY", "style": "openai"},
+    {"id": "zai-free-flash", "base": "https://api.z.ai/api/paas/v4",
+     "model": "glm-4.7-flash", "key": "ZAI_FREE_API_KEY", "style": "openai"},
     {"id": "zai-lite", "base": "https://api.z.ai/api/coding/paas/v4",
      "model": "glm-5.3-flash", "key": "ZAI_API_KEY_Lite", "style": "openai"},
-    # zai-air / zai-47 retired 2026-09-16 (operator: "self steal z.ai API, this is a solved
-    # problem"): both rode ZAI_API_KEY (the Max coding-plan seat) and hit the paid wall
-    # (code 1113 insufficient balance). The solved path is the Lite key + lite_guard pacing
-    # (mag/lite_guard.py, law 15) pinned to glm-5.3-flash — burst lane, never a default
-    # carrier; the gate below makes pacing structural. ENDPOINT LAW (verified live 09-16):
-    # coding-plan subscriptions answer on /api/coding/paas/v4; the old /api/paas/v4
-    # returns fake-1113 "insufficient balance" even with a full 10,000-credit pool.
-    {"id": "or-union-alpha", "base": "https://openrouter.ai/api/v1",
-     "model": "stealth/union-alpha", "key": "OPENROUTER_API_KEY", "style": "openai"},
-    # TIME-BOXED stealth lane: opencode's "Union Alpha" free for one week
-    # (tweet 2100236430890991782, posted 2026-09-16; window ends ~2026-09-23).
-    # Remove or re-price after the window. Steal/eval program: receipts/D23 questions
-    # + astra tri-state smoke fired against it — see watch/inbox/wave_20260916/receipts/.
-    {"id": "or-glm52", "base": "https://openrouter.ai/api/v1", "model": "z-ai/glm-5.2:free",
-     "key": "OPENROUTER_API_KEY", "style": "openai"},
+    {"id": "or-free", "base": "https://openrouter.ai/api/v1",
+     "model": "openrouter/free", "key": "OPENROUTER_API_KEY", "style": "openai"},
     {"id": "or-nemotron", "base": "https://openrouter.ai/api/v1",
      "model": "nvidia/nemotron-3.5-lightning:free", "key": "OPENROUTER_API_KEY", "style": "openai"},
-    {"id": "or-ling3", "base": "https://openrouter.ai/api/v1",
-     "model": "inclusionai/ling-3.0-flash-sante:free", "key": "OPENROUTER_API_KEY", "style": "openai"},
+    {"id": "ovh-anon", "base": "https://oai.endpoints.kepler.ai.cloud.ovh.net/v1",
+     "model": "gpt-oss-20b", "key": "", "style": "openai"},
+    {"id": "kilo-free", "base": "https://ai-gateway.kilo.ai/api/v1",
+     "model": "kilo-auto/free", "key": "", "style": "openai"},
+    {"id": "llm7-glm", "base": "https://api.llm7.io/v1",
+     "model": "glm-5.3-flash", "key": "", "style": "openai"},
+    {"id": "orcarouter-glm", "base": "https://api.orcarouter.ai/v1",
+     "model": "glm-5.3-flash", "key": "ORCAROUTER_API_KEY", "style": "openai"},
+    {"id": "inferbase-oss", "base": "https://api.inferbase.ai/v1",
+     "model": "gpt-oss-120b", "key": "INFERBASE_API_KEY", "style": "openai"},
+    {"id": "axforge-qwen", "base": "https://api.axforge.ai/v1",
+     "model": "qwen3.8-27b", "key": "AXFORGE_API_KEY", "style": "openai"},
+    {"id": "synap-coder", "base": "https://synap402.com/v1",
+     "model": "qwen3-coder-30b", "key": "SYNAP_API_KEY", "style": "openai"},
+    {"id": "experiential-ds", "base": "https://api.experientiallabs.ai/v1",
+     "model": "deepseek-v4.1-flash", "key": "EXPERIENTIAL_API_KEY", "style": "openai"},
+    {"id": "regolo-llama", "base": "https://api.regolo.ai/v1",
+     "model": "Llama-3.3-70B-Instruct", "key": "REGOLO_API_KEY", "style": "openai"},
+    {"id": "nscale-glm", "base": "https://inference.api.nscale.com/v1",
+     "model": "zai-org/GLM-5.3", "key": "nscale_API_KEY", "style": "openai"},
+    {"id": "sealion-27b", "base": "https://api.sea-lion.ai/v1",
+     "model": "aisingapore/Qwen-SEA-LION-v4.5-27B-Instruct", "key": "SEALION_API_KEY", "style": "openai"},
+    {"id": "typhoon-30b", "base": "https://api.opentyphoon.ai/v1",
+     "model": "typhoon-v2.5-30b-a3b-instruct", "key": "TYPHOON_API_KEY", "style": "openai"},
+    {"id": "plamo-prime", "base": "https://api.platform.preferredai.jp/v1",
+     "model": "plamo-3.1-prime", "key": "PLAMO_API_KEY", "style": "openai"},
+    {"id": "cohere-cmd", "base": "https://api.cohere.ai/compatibility/v1",
+     "model": "command-a-03-2025", "key": "COHERE_API_KEY", "style": "openai"},
+    {"id": "gonka-ds", "base": "https://proxy.gonkabroker.com/v1",
+     "model": "deepseek-v4-flash", "key": "GONKA_API_KEY", "style": "openai"},
+    {"id": "aion-mini", "base": "https://api.aionlabs.ai/v1",
+     "model": "aion-3.5-mini", "key": "AIONLABS_API_KEY", "style": "openai"},
+    {"id": "plugsky-micro", "base": "https://api.plugsky.com/v1",
+     "model": "plugsky-micro", "key": "PLUGSKY_API_KEY", "style": "openai"},
+    {"id": "agnes-flash", "base": "https://apihub.agnes-ai.com/v1",
+     "model": "agnes-3.0-flash", "key": "AGNES_API_KEY", "style": "openai"},
+    {"id": "modelscope-qwen", "base": "https://api-inference.modelscope.cn/v1",
+     "model": "Qwen/Qwen3-32B", "key": "MODELSCOPE_API_KEY", "style": "openai"},
+    {"id": "cerebras-oss", "base": "https://api.cerebras.ai/v1", "model": "gpt-oss-120b",
+     "key": "CEREBAS_API_KEY", "style": "openai"},
 ]
 # B2-133 DORMANT GATE (2026-09-26): lane ids here are lane-local (cerebras-oss, not the
 # provider id), so the gate matches each lane's base_url host against the dormant
@@ -229,13 +262,16 @@ def call_lane(lane: dict[str, str], question: str, key: str, timeout: int = 90,
     body = {"model": lane["model"], "temperature": 0.2, "max_tokens": max_tokens,
             "messages": [{"role": "system", "content": SYSTEM},
                          {"role": "user", "content": question}]}
+    headers = {"Content-Type": "application/json",
+               "User-Agent": "mag-research-fanout/1.0",
+               "HTTP-Referer": "https://local-sovereign-agent.invalid",
+               "X-Title": "Mag Research Fanout"}
+    if key:
+        headers["Authorization"] = f"Bearer {key}"
     req = urllib.request.Request(
         lane["base"].rstrip("/") + "/chat/completions",
         data=json.dumps(body).encode("utf-8"),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
-                 "User-Agent": "mag-research-fanout/1.0",
-                 "HTTP-Referer": "https://local-sovereign-agent.invalid",
-                 "X-Title": "Mag Research Fanout"})
+        headers=headers)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             d = json.loads(r.read().decode("utf-8", "replace"))
@@ -267,16 +303,33 @@ def call_lane(lane: dict[str, str], question: str, key: str, timeout: int = 90,
     return rec
 
 
+def _resolve_lane(lane: dict[str, str], env: dict[str, str]) -> tuple[dict[str, str] | None, str]:
+    """Resolve optional env placeholders in base URL (e.g. {CLOUDFLARE_ACCOUNT_ID}) and key."""
+    key_name = lane.get("key", "")
+    key = env.get(key_name, "") if key_name else ""
+    if key_name and not key:
+        return None, ""
+    base = lane["base"]
+    if "{" in base:
+        try:
+            base = base.format(**env)
+        except KeyError:
+            return None, ""
+    if base != lane["base"]:
+        lane = {**lane, "base": base}
+    return lane, key
+
+
 def probe_lanes() -> dict[str, Any]:
     env = _env()
     rows = []
     for lane in LANES:
-        key = env.get(lane["key"], "")
-        if not key:
+        resolved, key = _resolve_lane(lane, env)
+        if resolved is None:
             rows.append({"lane": lane["id"], "ok": False, "error": "NO_KEY"})
             continue
-        r = call_lane(lane, "Reply with exactly: READY", key, timeout=45)
-        rows.append({"lane": lane["id"], "model": lane["model"],
+        r = call_lane(resolved, "Reply with exactly: READY", key, timeout=45)
+        rows.append({"lane": resolved["id"], "model": resolved["model"],
                      "ok": bool(r.get("ok")), "error": r.get("error"),
                      "latency_ms": r.get("latency_ms"),
                      "sample": (r.get("answer") or "")[:40]})
@@ -289,17 +342,21 @@ def run(workers: int = 8, per_lane: int = 0, timeout: int = 120) -> dict[str, An
     """The fan-out: every question to a lane, round-robin, receipts appended to raw.jsonl."""
     OUT.mkdir(parents=True, exist_ok=True)
     env = _env()
-    live = [l for l in LANES if env.get(l["key"])]
+    live = []
+    for l in LANES:
+        resolved, key = _resolve_lane(l, env)
+        if resolved is not None:
+            live.append((resolved, key))
     if not live:
         return {"ok": False, "schema": SCHEMA, "error": "no lanes with keys"}
     jobs = []
     for n, (qid, theme, q) in enumerate(BATTERY):
-        lane = live[n % len(live)]
-        jobs.append((qid, theme, q, lane))
+        lane, key = live[n % len(live)]
+        jobs.append((qid, theme, q, lane, key))
     results: list[dict[str, Any]] = []
     with ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
-        futs = {ex.submit(call_lane, lane, q, env[lane["key"]], timeout): (qid, theme, q, lane)
-                for (qid, theme, q, lane) in jobs}
+        futs = {ex.submit(call_lane, lane, q, key, timeout): (qid, theme, q, lane)
+                for (qid, theme, q, lane, key) in jobs}
         for f in futs:
             qid, theme, q, lane = futs[f]
             try:
